@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  # ─────────────────────────────────────────────────────────────
+  # Redis - State cache & session management
+  # ─────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: werd-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes --maxmemory 2gb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────────────────────
+  # Transformers Inference - CPU-only vectorizer for Weaviate
+  # Uses all-MiniLM-L6-v2 (does NOT consume GPU VRAM)
+  # ─────────────────────────────────────────────────────────────
+  t2v-transformers:
+    image: semitechnologies/transformers-inference:sentence-transformers-all-MiniLM-L6-v2
+    container_name: werd-transformers
+    environment:
+      ENABLE_CUDA: "0"  # Force CPU-only, preserve GPU for Ollama
+    ports:
+      - "8081:8080"
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────────────────────
+  # Weaviate - Vector DB for semantic RAG & skill indexing
+  # ─────────────────────────────────────────────────────────────
+  weaviate:
+    image: semitechnologies/weaviate:1.24.1
+    container_name: werd-weaviate
+    ports:
+      - "8080:8080"
+      - "50051:50051"  # gRPC
+    environment:
+      QUERY_DEFAULTS_LIMIT: 25
+      AUTHENTICATION_APIKEY_ENABLED: "false"
+      PERSISTENCE_DATA_PATH: "/var/lib/weaviate"
+      DEFAULT_VECTORIZER_MODULE: "text2vec-transformers"
+      ENABLE_MODULES: "text2vec-transformers"
+      TRANSFORMERS_INFERENCE_API: "http://t2v-transformers:8080"
+      CLUSTER_HOSTNAME: "node1"
+    volumes:
+      - weaviate_data:/var/lib/weaviate
+    depends_on:
+      t2v-transformers:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/v1/.well-known/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  redis_data:
+    driver: local
+  weaviate_data:
+    driver: local

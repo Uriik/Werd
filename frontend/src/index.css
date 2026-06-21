@@ -1,0 +1,85 @@
+@import "tailwindcss";
+@import 'xterm/css/xterm.css';
+
+/* 
+ * WERD Design System
+ * Dark theme with purple (#8300B7) accents and glassmorphism
+ */
+
+@theme {
+  --color-werd-bg: #0a0a0c;
+  --color-werd-panel: rgba(17, 17, 20, 0.7);
+  --color-werd-border: rgba(131, 0, 183, 0.12);
+  --color-werd-accent: #8300B7;
+  --color-werd-accent-hover: #9b30d1;
+  --color-werd-accent-dim: rgba(131, 0, 183, 0.15);
+  --color-werd-surface: #111114;
+  --color-werd-surface-hover: #1a1a1f;
+  
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", "Courier New", monospace;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-werd-bg);
+    color: #e2e8f0;
+    font-family: var(--font-sans);
+    margin: 0;
+    overflow: hidden; /* Prevent body scroll in desktop app */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
+  /* Selection color */
+  ::selection {
+    background: rgba(131, 0, 183, 0.3);
+  }
+  
+  /* Smooth scrollbars */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(131, 0, 183, 0.2);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(131, 0, 183, 0.35);
+  }
+}
+
+@layer utilities {
+  .glass-panel {
+    background-color: var(--color-werd-panel);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--color-werd-border);
+  }
+  
+  .drag-region {
+    -webkit-app-region: drag;
+  }
+  
+  .no-drag-region {
+    -webkit-app-region: no-drag;
+  }
+
+  /* Accent button */
+  .btn-accent {
+    background-color: var(--color-werd-accent);
+    color: white;
+    transition: background-color 150ms ease;
+  }
+  .btn-accent:hover {
+    background-color: var(--color-werd-accent-hover);
+  }
+  .btn-accent:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
