@@ -22,6 +22,10 @@ def build():
         "engineio.async_drivers.asgi",
         "socketio",
         "chromadb",
+        "chromadb.telemetry.product.posthog",
+        "chromadb.api.rust",
+        "chromadb.api.segment",
+        "chromadb.db.impl.sqlite",
         "sqlite3",
         "pydantic.deprecated.decorator",
         "langchain",
@@ -31,9 +35,15 @@ def build():
     cmd = [
         "pyinstaller",
         "--name=backend",
-        "--onedir", # We use onedir instead of onefile because ChromaDB and other libs get very slow to extract on every run in onefile
+        "--onedir",
         "--clean",
         "--noconfirm",
+        "--distpath", "backend/dist",
+        "--workpath", "backend/build",
+        "--collect-all", "chromadb",
+        "--collect-all", "langchain",
+        "--collect-all", "langgraph",
+        "--collect-all", "sentence_transformers"
     ]
     
     for hi in hidden_imports:

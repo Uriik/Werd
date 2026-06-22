@@ -19,7 +19,9 @@ export function useSocketIntegration() {
   useEffect(() => {
     // 1. Workflow Namespace
     workflowSocket.current = io(`${BACKEND_URL}/workflow`, {
-      reconnectionAttempts: 5,
+      reconnectionAttempts: Infinity,
+      reconnectionDelay: 2000,
+      reconnectionDelayMax: 5000,
     });
     
     workflowSocket.current.on('connect', () => setBackendConnected(true));
